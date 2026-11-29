@@ -1,0 +1,117 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-chassis}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chassis}
+      POSTGRES_DB: ${POSTGRES_DB:-chassis}
+    ports:
+      - "${CHASSIS_PG_PORT:-5432}:5432"
+    volumes:
+      - chassis_pgdata:/var/lib/postgresql/data
+      - ./core/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-chassis} -d ${POSTGRES_DB:-chassis}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  sandbox-freight-erp:
+    build:
+      context: .
+      dockerfile: Dockerfile.python
+    command: ["uvicorn", "sandboxes.freight_erp.app:app", "--host", "0.0.0.0", "--port", "8101"]
+    ports:
+      - "${CHASSIS_FREIGHT_PORT:-8101}:8101"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8101/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  sandbox-saas-it:
+    build:
+      context: .
+      dockerfile: Dockerfile.python
+    command: ["uvicorn", "sandboxes.saas_it.app:app", "--host", "0.0.0.0", "--port", "8102"]
+    ports:
+      - "${CHASSIS_SAAS_IT_PORT:-8102}:8102"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8102/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.python
+    command: ["uvicorn", "gateway.app:app", "--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://chassis:chassis@postgres:5432/chassis}
+      JWT_ISSUER: ${JWT_ISSUER:-https://chassis.local/oauth}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-chassis-mcp-gateway}
+      TENANTS_DIR: /app/tenants
+    volumes:
+      - ./tenants:/app/tenants:ro
+    ports:
+      - "${CHASSIS_GATEWAY_PORT:-8001}:8001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8001/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  core:
+    build:
+      context: .
+      dockerfile: Dockerfile.python
+    command: ["uvicorn", "core.app:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://chassis:chassis@postgres:5432/chassis}
+      GATEWAY_BASE_URL: http://gateway:8001
+      MODEL_GATEWAY_MODE: ${MODEL_GATEWAY_MODE:-offline}
+      LOOM_BASE_URL: ${LOOM_BASE_URL:-http://loom-proxy:8080/v1}
+      LOOM_API_KEY: ${LOOM_API_KEY:-not-required-in-offline-mode}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      TENANTS_DIR: /app/tenants
+      TRACE_JSONL_PATH: /app/docs/_measured/traces/runtime_spans.jsonl
+    volumes:
+      - ./tenants:/app/tenants:ro
+      - ./docs/_measured:/app/docs/_measured
+    ports:
+      - "${CHASSIS_CORE_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_CORE_API_URL: ${NEXT_PUBLIC_CORE_API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_GATEWAY_API_URL: ${NEXT_PUBLIC_GATEWAY_API_URL:-http://localhost:8001}
+    environment:
+      NEXT_PUBLIC_CORE_API_URL: ${NEXT_PUBLIC_CORE_API_URL:-http://localhost:8000}
+      NEXT_PUBLIC_GATEWAY_API_URL: ${NEXT_PUBLIC_GATEWAY_API_URL:-http://localhost:8001}
+    ports:
+      - "${CHASSIS_WEB_PORT:-3000}:3000"
+    depends_on:
+      core:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy
+
+volumes:
+  chassis_pgdata:

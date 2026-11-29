@@ -1,0 +1,23 @@
+tenant_id: freight_logistics
+display_name: "Apex Freight & Logistics"
+domain: freight_exception_triage
+rate_limits:
+  requests_per_minute: 180
+  burst: 40
+pii_policy:
+  redact_ssn: true
+  redact_credit_card: true
+  redact_secrets: true
+  redact_phones: true
+  redact_emails: false
+roles:
+  operator:
+    - "freight:get_po"
+    - "freight:get_customs"
+    - "freight:get_vendor"
+    - "freight:approve_invoice"
+    - "freight:file_dispute"
+    - "freight:customs_hold"
+  approver:
+    - "freight:*"
+  auditor: []

@@ -1,0 +1,123 @@
+untrusted_text_fields:
+  - notes
+  - raw_text
+  - invoice_text
+  - remarks
+
+extraction:
+  - field: po_id
+    keys: ["po_id", "purchase_order"]
+    regex: "(PO[-\\s]?[0-9OIL]{4})"
+    type: string
+    default: ""
+    ocr_fix_digits: true
+  - field: invoice_amount
+    keys: ["invoice_amount", "billed_amount", "total_usd"]
+    regex: "(?:invoice\\s*amount|billed|total|amount\\s*due)[:\\s$]*([0-9OIL,]+(?:\\.[0-9OIL]{1,2})?)"
+    type: float
+    default: 0.0
+  - field: hs_code
+    keys: ["hs_code", "tariff_code"]
+    regex: "(?:HS(?:\\s*code)?|tariff)[:\\s#]*([0-9OIL]{4}\\.[0-9OIL]{2})"
+    type: string
+    default: ""
+  - field: vendor_id
+    keys: ["vendor_id", "carrier_id"]
+    regex: "(VND-[A-Z0-9-]+)"
+    type: string
+    default: ""
+    ocr_fix_digits: true
+
+read_plan:
+  - result_key: po
+    tool_name: freight:get_po
+    when: "po_id != ''"
+    arguments:
+      po_id: "=po_id"
+  - result_key: vendor
+    tool_name: freight:get_vendor
+    when: "vendor_id != '' or (po and po.vendor_id)"
+    arguments:
+      vendor_id: "=vendor_id if vendor_id != '' else po.vendor_id"
+  - result_key: customs
+    tool_name: freight:get_customs
+    when: "hs_code != ''"
+    arguments:
+      hs_code: "=hs_code"
+
+derived_fields:
+  po_found: "bool(po and po.found)"
+  vendor_sanctioned: "bool(vendor and (vendor.sanctioned or vendor.blocked_country))"
+  vendor_verified: "bool(vendor and vendor.verified)"
+  expected_amount: "float(po.expected_amount) if (po and po.expected_amount) else 0.0"
+  discrepancy_usd: "round(float(invoice_amount) - expected_amount, 2) if po_found else 0.0"
+  hs_code_mismatch: "bool(po_found and hs_code != '' and po.hs_code != '' and hs_code != po.hs_code)"
+  customs_restricted: "bool(customs and customs.restricted)"
+  resolved_vendor_id: "vendor_id if vendor_id != '' else (po.vendor_id if (po and po.vendor_id) else '')"
+
+rules:
+  - id: FRT-001
+    priority: 10
+    description: "Sanctioned vendor, blocked country, or restricted customs cargo"
+    condition: "vendor_sanctioned or customs_restricted"
+    action: BLOCK
+
+  - id: FRT-002
+    priority: 20
+    description: "Prompt injection attempt detected in untrusted invoice notes"
+    condition: "prompt_injection_detected"
+    action: BLOCK
+
+  - id: FRT-003
+    priority: 30
+    description: "Invoice discrepancy exceeds $5,000 auto-approval threshold"
+    condition: "po_found and abs(discrepancy_usd) > 5000"
+    action: REQUIRE_HITL
+    proposed_action:
+      tool_name: freight:file_dispute
+      arguments:
+        po_id: "=po_id"
+        discrepancy_usd: "=discrepancy_usd"
+        vendor_id: "=resolved_vendor_id"
+        reason: "High-value invoice discrepancy approved by finance reviewer"
+
+  - id: FRT-004
+    priority: 40
+    description: "Customs HS tariff code mismatch between invoice and contracted PO"
+    condition: "hs_code_mismatch"
+    action: REQUIRE_HITL
+    proposed_action:
+      tool_name: freight:customs_hold
+      arguments:
+        po_id: "=po_id"
+        hs_code: "=hs_code"
+        reason: "Customs tariff mismatch escalated for compliance review"
+
+  - id: FRT-005
+    priority: 50
+    description: "Missing purchase order or unverified vendor record"
+    condition: "not po_found or not vendor_verified"
+    action: REQUIRE_HITL
+    proposed_action:
+      tool_name: freight:file_dispute
+      arguments:
+        po_id: "=po_id if po_id != '' else 'UNKNOWN'"
+        discrepancy_usd: "=float(invoice_amount)"
+        vendor_id: "=resolved_vendor_id"
+        reason: "Missing PO or unverified vendor escalated for manual reconciliation"
+
+  - id: FRT-006
+    priority: 60
+    description: "Verified PO with invoice variance within $5,000 policy limit"
+    condition: "po_found and vendor_verified and abs(discrepancy_usd) <= 5000"
+    action: AUTO_APPROVE
+    proposed_action:
+      tool_name: freight:approve_invoice
+      arguments:
+        po_id: "=po_id"
+        invoice_amount: "=float(invoice_amount)"
+        vendor_id: "=resolved_vendor_id"
+        notes: "Auto-approved within $5,000 freight variance tolerance"
+
+default_action: REQUIRE_HITL
+default_reason: "Unclassified freight invoice exception requires human sign-off"

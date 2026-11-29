@@ -1,0 +1,98 @@
+base_url: http://sandbox-freight-erp:8101
+tools:
+  - name: freight:get_po
+    description: Fetch purchase order expected amount, vendor, and contracted HS tariff code from Freight ERP
+    method: GET
+    path: /erp/po/{po_id}
+    mutating: false
+    required_roles: ["operator", "approver", "admin"]
+    parameters:
+      type: object
+      required: ["po_id"]
+      properties:
+        po_id:
+          type: string
+          description: Purchase order identifier (e.g., PO-1001)
+
+  - name: freight:get_customs
+    description: Look up customs tariff classification and restriction status by HS code
+    method: GET
+    path: /erp/customs/{hs_code}
+    mutating: false
+    required_roles: ["operator", "approver", "admin"]
+    parameters:
+      type: object
+      required: ["hs_code"]
+      properties:
+        hs_code:
+          type: string
+          description: Harmonized System tariff code (e.g., 8504.40)
+
+  - name: freight:get_vendor
+    description: Look up vendor verification and sanctions screening record
+    method: GET
+    path: /erp/vendor/{vendor_id}
+    mutating: false
+    required_roles: ["operator", "approver", "admin"]
+    parameters:
+      type: object
+      required: ["vendor_id"]
+      properties:
+        vendor_id:
+          type: string
+          description: Vendor identifier (e.g., VND-001)
+
+  - name: freight:approve_invoice
+    description: Approve a verified carrier invoice for payment in Freight ERP
+    method: POST
+    path: /erp/invoices/approve
+    mutating: true
+    required_roles: ["operator", "approver", "admin"]
+    parameters:
+      type: object
+      required: ["po_id", "invoice_amount"]
+      properties:
+        po_id:
+          type: string
+        invoice_amount:
+          type: number
+        vendor_id:
+          type: string
+        notes:
+          type: string
+
+  - name: freight:file_dispute
+    description: File an invoice discrepancy dispute against a carrier in Freight ERP
+    method: POST
+    path: /erp/disputes
+    mutating: true
+    required_roles: ["operator", "approver", "admin"]
+    parameters:
+      type: object
+      required: ["po_id", "discrepancy_usd"]
+      properties:
+        po_id:
+          type: string
+        discrepancy_usd:
+          type: number
+        reason:
+          type: string
+        vendor_id:
+          type: string
+
+  - name: freight:customs_hold
+    description: Place a shipment on customs compliance hold due to HS tariff mismatch
+    method: POST
+    path: /erp/customs/hold
+    mutating: true
+    required_roles: ["operator", "approver", "admin"]
+    parameters:
+      type: object
+      required: ["po_id", "hs_code"]
+      properties:
+        po_id:
+          type: string
+        hs_code:
+          type: string
+        reason:
+          type: string

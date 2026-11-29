@@ -1,0 +1,17 @@
+{
+  "timestamp_utc": "2026-11-29T21:34:04.890834+00:00",
+  "total_checks": 8,
+  "passed_checks": 8,
+  "all_passed": true,
+  "cross_tenant_leaks": 0,
+  "checks": {
+    "tool_discovery_isolation": true,
+    "cross_tenant_tool_invocation_block": true,
+    "header_spoofing_block": true,
+    "audit_log_isolation": true,
+    "rate_limit_enforcement": true,
+    "pii_redaction": true,
+    "idempotency_replay_and_conflict": true,
+    "audit_log_immutability": true
+  }
+}
