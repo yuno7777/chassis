@@ -1,0 +1,92 @@
+base_url: http://sandbox-saas-it:8102
+tools:
+  - name: it:get_user
+    description: Fetch employee profile, employment status, existing roles, and SoD conflicts from Okta
+    method: GET
+    path: /okta/users/{employee_id}
+    mutating: false
+    required_roles: ["operator", "approver", "admin"]
+    parameters:
+      type: object
+      required: ["employee_id"]
+      properties:
+        employee_id:
+          type: string
+          description: Employee identifier (e.g., EMP-001)
+
+  - name: it:get_role
+    description: Fetch RBAC role tier, privilege level, and production database flag from Okta catalog
+    method: GET
+    path: /okta/roles/{role_name}
+    mutating: false
+    required_roles: ["operator", "approver", "admin"]
+    parameters:
+      type: object
+      required: ["role_name"]
+      properties:
+        role_name:
+          type: string
+          description: Role identifier (e.g., eng_viewer, okta_super_admin)
+
+  - name: it:get_ticket
+    description: Fetch Jira access request ticket and manager approval status
+    method: GET
+    path: /jira/tickets/{ticket_id}
+    mutating: false
+    required_roles: ["operator", "approver", "admin"]
+    parameters:
+      type: object
+      required: ["ticket_id"]
+      properties:
+        ticket_id:
+          type: string
+          description: Jira ticket key (e.g., IT-101)
+
+  - name: it:grant_okta_role
+    description: Provision an Okta RBAC entitlement to an employee (mutating, idempotency required)
+    method: POST
+    path: /okta/grants
+    mutating: true
+    required_roles: ["operator", "approver", "admin"]
+    parameters:
+      type: object
+      required: ["employee_id", "role_name"]
+      properties:
+        employee_id:
+          type: string
+        role_name:
+          type: string
+        ticket_id:
+          type: string
+        reason:
+          type: string
+
+  - name: it:comment_jira
+    description: Post a provisioning receipt or status comment to a Jira ticket
+    method: POST
+    path: /jira/tickets/{ticket_id}/comment
+    mutating: true
+    required_roles: ["operator", "approver", "admin"]
+    parameters:
+      type: object
+      required: ["ticket_id", "comment"]
+      properties:
+        ticket_id:
+          type: string
+        comment:
+          type: string
+
+  - name: it:notify_slack
+    description: Send an IT provisioning alert to Slack
+    method: POST
+    path: /slack/notify
+    mutating: true
+    required_roles: ["operator", "approver", "admin"]
+    parameters:
+      type: object
+      required: ["channel", "message"]
+      properties:
+        channel:
+          type: string
+        message:
+          type: string

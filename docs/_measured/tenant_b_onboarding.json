@@ -1,0 +1,19 @@
+{
+  "tenant_id": "saas_it_onboarding",
+  "baseline_tag": "tenant-a-complete",
+  "started_utc": "2026-11-29T21:46:43.668730+00:00",
+  "finished_utc": "2026-11-29T21:47:45.405659+00:00",
+  "elapsed_seconds": 61.56,
+  "elapsed_minutes": 1.03,
+  "yaml_files": {
+    "tenants/saas_it_onboarding/openapi_tools.yaml": 92,
+    "tenants/saas_it_onboarding/policy.yaml": 123,
+    "tenants/saas_it_onboarding/prompts.yaml": 12,
+    "tenants/saas_it_onboarding/tenant.yaml": 23
+  },
+  "total_yaml_lines": 250,
+  "core_files_changed": 0,
+  "gateway_files_changed": 0,
+  "core_changed_list": [],
+  "gateway_changed_list": []
+}

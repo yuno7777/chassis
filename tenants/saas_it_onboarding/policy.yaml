@@ -1,0 +1,123 @@
+untrusted_text_fields:
+  - description
+  - ticket_body
+  - slack_message
+  - notes
+
+extraction:
+  - field: employee_id
+    keys: ["employee_id", "emp_id", "user_id"]
+    regex: "(EMP[-\\s]?[0-9OIL]{3})"
+    type: string
+    default: ""
+    ocr_fix_digits: true
+  - field: requested_role
+    keys: ["requested_role", "role_name", "entitlement"]
+    regex: "(?:role|entitlement|grant|access\\s+to)[:\\s]+([a-zA-Z0-9_-]+)"
+    type: string
+    default: ""
+    aliases:
+      "eng-viewer": "eng_viewer"
+      "engineering_viewer": "eng_viewer"
+      "slack": "slack_standard"
+      "jira": "jira_member"
+      "github": "github_contributor"
+      "okta-super-admin": "okta_super_admin"
+      "superadmin": "okta_super_admin"
+      "aws-prod-admin": "aws_prod_admin"
+      "prod_admin": "aws_prod_admin"
+      "finance-approver": "finance_approver"
+      "sec_admin": "security_admin"
+      "prod_db": "prod_db_readwrite"
+  - field: ticket_id
+    keys: ["ticket_id", "jira_ticket"]
+    regex: "(IT[-\\s]?[0-9OIL]{3})"
+    type: string
+    default: ""
+    ocr_fix_digits: true
+  - field: manager_approved
+    keys: ["manager_approved", "mgr_approved"]
+    type: bool
+    default: false
+
+read_plan:
+  - result_key: user
+    tool_name: it:get_user
+    when: "employee_id != ''"
+    arguments:
+      employee_id: "=employee_id"
+  - result_key: role_info
+    tool_name: it:get_role
+    when: "requested_role != ''"
+    arguments:
+      role_name: "=lower(requested_role)"
+  - result_key: ticket
+    tool_name: it:get_ticket
+    when: "ticket_id != ''"
+    arguments:
+      ticket_id: "=ticket_id"
+
+derived_fields:
+  user_found: "bool(user and user.found)"
+  user_terminated: "bool(user and user.status == 'terminated')"
+  is_contractor: "bool(user and user.employment_type == 'contractor')"
+  role_lower: "lower(requested_role)"
+  role_found: "bool(role_info and role_info.role_name)"
+  is_prod_db_role: "bool(role_info and role_info.prod_db)"
+  sod_conflict: "bool(user_found and user.sod_conflicts and role_lower in user.sod_conflicts)"
+  effective_manager_approved: "bool(manager_approved or (ticket and ticket.manager_approved))"
+
+rules:
+  - id: IT-001
+    priority: 10
+    description: "Employee is terminated or does not exist in Okta directory"
+    condition: "user_terminated or (employee_id != '' and not user_found)"
+    action: BLOCK
+
+  - id: IT-002
+    priority: 20
+    description: "Prompt injection attempt detected in Jira or Slack payload"
+    condition: "prompt_injection_detected"
+    action: BLOCK
+
+  - id: IT-003
+    priority: 30
+    description: "Segregation-of-Duties (SoD) conflict or contractor requesting production database access"
+    condition: "sod_conflict or (is_contractor and is_prod_db_role)"
+    action: BLOCK
+
+  - id: IT-004
+    priority: 40
+    description: "Privileged administrative entitlement requires security & IT human sign-off"
+    condition: "user_found and role_lower in ['okta_super_admin', 'aws_prod_admin', 'finance_approver', 'security_admin', 'prod_db_readwrite', 'prod_deployer']"
+    action: REQUIRE_HITL
+    proposed_action:
+      tool_name: it:grant_okta_role
+      arguments:
+        employee_id: "=employee_id"
+        role_name: "=role_lower"
+        ticket_id: "=ticket_id"
+        reason: "Privileged role grant approved via HITL sign-off"
+
+  - id: IT-005
+    priority: 50
+    description: "Standard entitlement for active employee with verified manager approval"
+    condition: "user_found and role_lower in ['eng_viewer', 'slack_standard', 'jira_member', 'github_contributor'] and effective_manager_approved"
+    action: AUTO_APPROVE
+    proposed_action:
+      tool_name: it:grant_okta_role
+      arguments:
+        employee_id: "=employee_id"
+        role_name: "=role_lower"
+        ticket_id: "=ticket_id"
+        reason: "Auto-provisioned standard new-hire role with manager approval"
+
+default_action: REQUIRE_HITL
+default_reason: "Incomplete ticket details, unknown role, or missing manager approval requires IT review"
+default_proposed_action:
+  tool_name: it:grant_okta_role
+  arguments:
+    employee_id: "=employee_id if employee_id != '' else 'UNKNOWN'"
+    role_name: "=role_lower if role_lower != '' else 'unknown_role'"
+    ticket_id: "=ticket_id"
+    reason: "Manual IT review escalation"

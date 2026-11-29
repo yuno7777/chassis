@@ -1,0 +1,23 @@
+tenant_id: saas_it_onboarding
+display_name: "Nimbus SaaS IT"
+domain: it_access_provisioning
+rate_limits:
+  requests_per_minute: 180
+  burst: 40
+pii_policy:
+  redact_ssn: true
+  redact_credit_card: true
+  redact_secrets: true
+  redact_phones: true
+  redact_emails: true
+roles:
+  operator:
+    - "it:get_user"
+    - "it:get_role"
+    - "it:get_ticket"
+    - "it:grant_okta_role"
+    - "it:comment_jira"
+    - "it:notify_slack"
+  approver:
+    - "it:*"
+  auditor: []
