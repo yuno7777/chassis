@@ -34,6 +34,9 @@
   <a href="docs/CHASSIS_GUIDE.pdf">
     <img src="https://img.shields.io/badge/Read_Visual_PDF_Guide-6_Pages-4f46e5?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="Visual PDF Guide" />
   </a>
+  <a href="#live-operations--sign-off-ui-1080p">
+    <img src="https://img.shields.io/badge/Screenshots-1080p_UI-ec4899?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="1080p Screenshots" />
+  </a>
   <a href="#zero-key-quick-start">
     <img src="https://img.shields.io/badge/Quick_Start-3_Steps-10b981?style=for-the-badge&logo=rocket&logoColor=white" alt="Quick Start" />
   </a>
@@ -140,6 +143,30 @@ flowchart LR
 | **Operations & Sign-Off UI** | Dark-mode Next.js 15 + TypeScript + Tailwind console with scoped tenant switcher, role selector, live demo scenario dispatcher, HITL approval queue, checkpoint drawer, and audit chain verifier | [`web/src/app/page.tsx`](web/src/app/page.tsx) |
 | **Terraform Isolation IaC** | Per-tenant private VPC subnets, egress-only security groups, rotating KMS keys, isolated Secrets Manager prefixes, and IAM roles with explicit `Deny` on other tenants' secrets | [`infra/terraform/main.tf`](infra/terraform/main.tf), [`infra/terraform/iam.tf`](infra/terraform/iam.tf) |
 | **4-Pillar Suite Wiring** | Zero-key `offline` mode by default; flip `.env` to route models through **Loom**, stream `gen_ai.*` OTel spans to **Crucible**, and feed hard trajectories into **Sifter** | [`core/model_gateway.py`](core/model_gateway.py), [`core/telemetry.py`](core/telemetry.py) |
+
+---
+
+## Live Operations & Sign-Off UI (1080p)
+
+### 1. Tenant A — Apex Freight `$7,450` Discrepancy HITL Queue (`FRT-003`)
+*OAuth-scoped session (`freight_logistics | approver`), live demo dispatcher, cited ERP PO/vendor/customs evidence, and proposed idempotent `freight:file_dispute` action.*
+
+![Apex Freight HITL Approval Queue](docs/assets/dashboard_freight_hitl.png)
+
+### 2. Durable Postgres Checkpoint Timeline Drawer
+*Every state machine transition (`INGEST -> PLAN -> EXECUTE_READ_TOOLS -> EVALUATE_POLICY -> HITL_GATE`) persisted to Postgres with full derived metrics and cited evidence.*
+
+![Postgres Checkpoint Timeline Drawer](docs/assets/dashboard_checkpoint_drawer.png)
+
+### 3. Tenant B — Nimbus SaaS IT Privileged Grant HITL (`IT-004`) + Live PII Redaction
+*Switching tenants mints a fresh RS256 JWT (`saas_it_onboarding | approver`), clears prior tenant state, and shows live `[REDACTED_EMAIL]` PII filtering in `it:get_user`.*
+
+![Nimbus SaaS IT HITL Queue](docs/assets/dashboard_saas_it.png)
+
+### 4. Immutable Hash-Chained Tenant Audit Ledger
+*Append-only Postgres audit log displaying `ALLOW` / `REPLAY` decisions, deterministic `Idempotency-Key` values, `EMAIL ×1` PII redaction badges, latency, and SHA-256 hashes.*
+
+![Immutable Hash-Chained Audit Log](docs/assets/dashboard_audit_log.png)
 
 ---
 
