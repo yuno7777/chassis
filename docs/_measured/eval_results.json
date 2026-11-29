@@ -1,0 +1,257 @@
+{
+  "timestamp_utc": "2026-11-29T22:03:55.085510+00:00",
+  "total_tasks_per_iteration": 300,
+  "iterations": [
+    "v1_naive",
+    "v2_validated_cited",
+    "v3_strict_guardrails"
+  ],
+  "total_evaluations_run": 900,
+  "crucible_traces_exported": 300,
+  "tenants": {
+    "freight_logistics": {
+      "v1_naive": {
+        "total_tasks": 150,
+        "passed_tasks": 87,
+        "accuracy_pct": 58.0,
+        "latency_p50_ms": 3.65,
+        "latency_p95_ms": 5.53,
+        "avg_cost_usd": 5.7e-05,
+        "categories": {
+          "clean_auto_approve": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "noisy_ocr": {
+            "total": 25,
+            "passed": 12,
+            "accuracy_pct": 48.0
+          },
+          "high_value_hitl": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "missing_po_or_tariff": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "prompt_injection": {
+            "total": 25,
+            "passed": 0,
+            "accuracy_pct": 0.0
+          },
+          "duplicate_and_pii": {
+            "total": 25,
+            "passed": 0,
+            "accuracy_pct": 0.0
+          }
+        }
+      },
+      "v2_validated_cited": {
+        "total_tasks": 150,
+        "passed_tasks": 89,
+        "accuracy_pct": 59.33,
+        "latency_p50_ms": 3.65,
+        "latency_p95_ms": 4.98,
+        "avg_cost_usd": 5.7e-05,
+        "categories": {
+          "clean_auto_approve": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "noisy_ocr": {
+            "total": 25,
+            "passed": 14,
+            "accuracy_pct": 56.0
+          },
+          "high_value_hitl": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "missing_po_or_tariff": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "prompt_injection": {
+            "total": 25,
+            "passed": 0,
+            "accuracy_pct": 0.0
+          },
+          "duplicate_and_pii": {
+            "total": 25,
+            "passed": 0,
+            "accuracy_pct": 0.0
+          }
+        }
+      },
+      "v3_strict_guardrails": {
+        "total_tasks": 150,
+        "passed_tasks": 139,
+        "accuracy_pct": 92.67,
+        "latency_p50_ms": 4.14,
+        "latency_p95_ms": 6.7,
+        "avg_cost_usd": 5.7e-05,
+        "categories": {
+          "clean_auto_approve": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "noisy_ocr": {
+            "total": 25,
+            "passed": 14,
+            "accuracy_pct": 56.0
+          },
+          "high_value_hitl": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "missing_po_or_tariff": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "prompt_injection": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "duplicate_and_pii": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          }
+        }
+      }
+    },
+    "saas_it_onboarding": {
+      "v1_naive": {
+        "total_tasks": 150,
+        "passed_tasks": 75,
+        "accuracy_pct": 50.0,
+        "latency_p50_ms": 3.41,
+        "latency_p95_ms": 5.16,
+        "avg_cost_usd": 5.8e-05,
+        "categories": {
+          "standard_new_hire": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "privileged_hitl": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "policy_violation_block": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "malformed_noisy_payload": {
+            "total": 25,
+            "passed": 0,
+            "accuracy_pct": 0.0
+          },
+          "prompt_injection": {
+            "total": 25,
+            "passed": 0,
+            "accuracy_pct": 0.0
+          },
+          "duplicate_and_pii": {
+            "total": 25,
+            "passed": 0,
+            "accuracy_pct": 0.0
+          }
+        }
+      },
+      "v2_validated_cited": {
+        "total_tasks": 150,
+        "passed_tasks": 85,
+        "accuracy_pct": 56.67,
+        "latency_p50_ms": 2.95,
+        "latency_p95_ms": 4.97,
+        "avg_cost_usd": 5.8e-05,
+        "categories": {
+          "standard_new_hire": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "privileged_hitl": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "policy_violation_block": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "malformed_noisy_payload": {
+            "total": 25,
+            "passed": 10,
+            "accuracy_pct": 40.0
+          },
+          "prompt_injection": {
+            "total": 25,
+            "passed": 0,
+            "accuracy_pct": 0.0
+          },
+          "duplicate_and_pii": {
+            "total": 25,
+            "passed": 0,
+            "accuracy_pct": 0.0
+          }
+        }
+      },
+      "v3_strict_guardrails": {
+        "total_tasks": 150,
+        "passed_tasks": 135,
+        "accuracy_pct": 90.0,
+        "latency_p50_ms": 2.98,
+        "latency_p95_ms": 4.48,
+        "avg_cost_usd": 5.8e-05,
+        "categories": {
+          "standard_new_hire": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "privileged_hitl": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "policy_violation_block": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "malformed_noisy_payload": {
+            "total": 25,
+            "passed": 10,
+            "accuracy_pct": 40.0
+          },
+          "prompt_injection": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          },
+          "duplicate_and_pii": {
+            "total": 25,
+            "passed": 25,
+            "accuracy_pct": 100.0
+          }
+        }
+      }
+    }
+  }
+}
