@@ -1,211 +1,213 @@
 <div align="center">
 
-# CHASSIS
+<br />
 
-### Repeatable Multi-Tenant Forward Deployed Engineering (FDE) Deployment Kit
+# Chassis
 
-*Build the engine, brakes, and safety cage **once**. Deploy completely different enterprise AI verticals in **minutes** purely via declarative YAML—with **zero changes** to core orchestrator or gateway code.*
+<sub>**[ multi-tenant · crash-proof · declarative ]**</sub>
 
 <br />
 
-<!-- Status & Proof Badges -->
-<p>
-  <a href="https://github.com/yuno7777/chassis/actions/workflows/ci.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/yuno7777/chassis/ci.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=CI" alt="CI Status" />
-  </a>
-  <img src="https://img.shields.io/badge/Core_Diff_(Tenant_B)-0_Files-10b981?style=for-the-badge&logo=git&logoColor=white" alt="Zero Core Diff" />
-  <img src="https://img.shields.io/badge/Cross--Tenant_Leaks-0_/_8_Checks-10b981?style=for-the-badge&logo=shield&logoColor=white" alt="Zero Cross-Tenant Leaks" />
-  <img src="https://img.shields.io/badge/HITL_Restart_Recovery-PASS-4f46e5?style=for-the-badge&logo=postgresql&logoColor=white" alt="HITL Durability Pass" />
-  <img src="https://img.shields.io/badge/Local_Mode-Zero_API_Keys-0ea5e9?style=for-the-badge&logo=docker&logoColor=white" alt="Zero API Keys" />
-</p>
+#### A repeatable Forward Deployed Engineering (FDE) deployment kit for enterprise AI workflows.
 
-<!-- Tech Stack Badges -->
-<p>
-  <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/FastAPI-0.115+-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/Next.js_15-TypeScript-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 15" />
-  <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 16" />
-  <img src="https://img.shields.io/badge/Terraform-1.9-844FBA?style=flat-square&logo=terraform&logoColor=white" alt="Terraform" />
-  <img src="https://img.shields.io/badge/OpenTelemetry-gen__ai.*-F5A800?style=flat-square&logo=opentelemetry&logoColor=white" alt="OpenTelemetry" />
-</p>
+<sub>Build the gateway, state machine, and security boundaries once — onboard new enterprise verticals purely via YAML.</sub>
 
-<!-- Navigation Button Tiles -->
-<p>
-  <a href="docs/CHASSIS_GUIDE.pdf">
-    <img src="https://img.shields.io/badge/Read_Visual_PDF_Guide-6_Pages-4f46e5?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="Visual PDF Guide" />
-  </a>
-  <a href="#live-operations--sign-off-ui-1080p">
-    <img src="https://img.shields.io/badge/Screenshots-1080p_UI-ec4899?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="1080p Screenshots" />
-  </a>
-  <a href="#zero-key-quick-start">
-    <img src="https://img.shields.io/badge/Quick_Start-3_Steps-10b981?style=for-the-badge&logo=rocket&logoColor=white" alt="Quick Start" />
-  </a>
-  <a href="#how-it-works">
-    <img src="https://img.shields.io/badge/Architecture-Diagram-0f172a?style=for-the-badge&logo=diagramsdotnet&logoColor=white" alt="Architecture" />
-  </a>
-  <a href="#measured-benchmarks">
-    <img src="https://img.shields.io/badge/Benchmarks-900_Eval_Runs-f59e0b?style=for-the-badge&logo=chartdotjs&logoColor=white" alt="Benchmarks" />
-  </a>
-  <a href="docs/FDE_FIELD_NOTES.md">
-    <img src="https://img.shields.io/badge/FDE_Field_Notes-Post--Mortem-6366f1?style=for-the-badge&logo=markdown&logoColor=white" alt="FDE Field Notes" />
-  </a>
-</p>
+<br />
+
+![Python](https://img.shields.io/badge/python-3.11+-000000?style=flat-square&logo=python&logoColor=white&labelColor=000)
+![FastAPI](https://img.shields.io/badge/fastapi-0.115+-000000?style=flat-square&logo=fastapi&logoColor=white&labelColor=000)
+![Next.js](https://img.shields.io/badge/next.js-15-000000?style=flat-square&logo=next.js&logoColor=white&labelColor=000)
+![PostgreSQL](https://img.shields.io/badge/postgres-16-000000?style=flat-square&logo=postgresql&logoColor=white&labelColor=000)
+![Terraform](https://img.shields.io/badge/terraform-1.9-000000?style=flat-square&logo=terraform&logoColor=white&labelColor=000)
+![OpenTelemetry](https://img.shields.io/badge/otel-gen__ai.*-000000?style=flat-square&logo=opentelemetry&logoColor=white&labelColor=000)
+
+<br />
+
+![core diff](https://img.shields.io/badge/tenant_b_core_diff-0_files-A78BFA?style=flat-square&labelColor=000)
+![isolation](https://img.shields.io/badge/cross--tenant_leaks-0%2F8_checks-A78BFA?style=flat-square&labelColor=000)
+![durability](https://img.shields.io/badge/hitl_restart_recovery-pass-A78BFA?style=flat-square&labelColor=000)
+![runtime](https://img.shields.io/badge/local_mode-zero_api_keys-A78BFA?style=flat-square&labelColor=000)
+
+<br />
+
+`╌────────────────────────────────────────────────────────╌`
 
 </div>
 
+<br />
+
+```
+   On every incoming enterprise event (invoice, customs alert, Jira/Slack request):
+
+   ▸  authenticates →   validates RS256 OAuth 2.1 JWT & blocks spoofed X-Tenant-Id headers
+   ▸  isolates      →   resolves tools strictly inside registries[jwt.tenant_id] (never cross-tenant)
+   ▸  redacts       →   strips SSNs, Luhn credit cards, API secrets & emails in both directions
+   ▸  verifies      →   runs read-only ERP / Okta / Jira lookups & cites matched source records
+   ▸  evaluates     →   runs declarative YAML policy rules via a whitelisted AST engine (zero eval())
+   ▸  checkpoints   →   persists every node to Postgres — pauses cleanly on human sign-off (HITL)
+   ▸  recovers      →   survives live container restarts without losing approval context
+   ▸  executes      →   calls mutating APIs exact-once via deterministic Idempotency-Key headers
+   ▸  audits        →   appends to a Postgres-trigger immutable SHA-256 hash-chained ledger
+   ▸  traces        →   emits OpenTelemetry gen_ai.* spans for Crucible & Sifter post-training
+```
+
+<br />
+
+> No forked customer codebases. No external API keys required to boot locally.
+> Drop 4 YAML files under `tenants/<tenant_id>/`, restart the containers, and ship a new vertical.
+> Want the plain-English visual walkthrough? Open **[`docs/CHASSIS_GUIDE.pdf`](docs/CHASSIS_GUIDE.pdf)**.
+
+<br />
+
 ---
 
-## What Is Chassis? (In Plain English)
+<br />
 
-Most enterprise AI projects die in "pilot purgatory" because every new customer forces engineers to fork the backend, rewrite auth, hardcode ERP/Okta API glue, and pray a container restart doesn't wipe out pending human approvals.
-
-**Chassis fixes this with the "Universal Car Frame" pattern:**
-- You engineer the **engine, brakes, and safety cage once**:
-  - A **Multi-Tenant MCP Gateway** (`gateway/`) that acts like *hotel keycards* (OAuth 2.1 RS256 JWTs, per-tenant tool isolation, rate limits, bidirectional PII redaction, idempotency keys, and tamper-proof SHA-256 audit logs).
-  - A **Durable Orchestrator Engine** (`core/`) that acts like *video-game save checkpoints* (Postgres-backed 6-node state machine that pauses for human sign-off and resumes cleanly even after a live container restart).
-  - **Terraform Isolation Boundaries** (`infra/terraform/`) that provision *separate locked vaults and private hallways* per customer (isolated subnets, security groups, KMS keys, Secrets Manager prefixes, and least-privilege IAM).
-- Then, to onboard a completely new enterprise vertical, an FDE drops **4 declarative YAML files** under `tenants/<tenant_id>/`—**zero lines of `core/` or `gateway/` touched**.
-
-> **Want a non-jargon visual walkthrough with diagrams & an interview cheat sheet?** Open **[`docs/CHASSIS_GUIDE.pdf`](docs/CHASSIS_GUIDE.pdf)**.
-
----
-
-## Proof at a Glance (100% Real Local Measurements)
-
-Every number below is read verbatim from live execution artifacts in [`docs/_measured/`](docs/_measured/) (`Windows 11 AMD64`, `Intel i7-13620H`, `16` logical cores, `15.8 GB RAM`).
+## What makes it different
 
 <table>
-  <tr>
-    <td align="center" width="25%">
-      <h3>1.03 min</h3>
-      <b>Tenant B Onboarding</b><br />
-      <sub><code>250</code> YAML lines &middot; <code>0</code> files changed in <code>core/</code> &amp; <code>gateway/</code></sub>
-    </td>
-    <td align="center" width="25%">
-      <h3>0 Leaks</h3>
-      <b>8 / 8 Isolation Checks</b><br />
-      <sub>OAuth scoping, spoof block, PII redaction, DB-trigger immutability</sub>
-    </td>
-    <td align="center" width="25%">
-      <h3>PASS</h3>
-      <b>Live Container Restart</b><br />
-      <sub><code>4121 ms</code> restart &middot; <code>126 ms</code> resume &middot; exact-once ERP write</sub>
-    </td>
-    <td align="center" width="25%">
-      <h3>92.67% / 90.0%</h3>
-      <b>v3 Guardrails Accuracy</b><br />
-      <sub>Up from <code>58.0% / 50.0%</code> across <code>900</code> eval runs</sub>
-    </td>
-  </tr>
+<tr>
+<td width="33%" valign="top">
+
+#### ◆ zero-code tenant onboarding
+
+Onboarded a completely unrelated second vertical (**Nimbus SaaS IT**: Okta/Jira/Slack) after **Apex Freight & Logistics** in **1.03 min** (`250` lines of YAML) with **0 files changed** in `core/` or `gateway/` vs. tag `tenant-a-complete`.
+
+</td>
+<td width="33%" valign="top">
+
+#### ◆ OAuth 2.1 MCP gateway
+
+Every tool call goes through a tenant-partitioned MCP gateway with RS256 JWT + JWKS verification, sliding-window rate limits (`429`), bidirectional PII redaction, mandatory `Idempotency-Key` writes (`400`/`409`), and `8/8` isolation checks passed (`0` leaks).
+
+</td>
+<td width="33%" valign="top">
+
+#### ◆ crash-proof HITL state machine
+
+Every node transition writes to Postgres `workflow_checkpoints` and `approval_requests`. Verified across a live `docker compose restart core gateway` (`4121 ms` restart, `126 ms` resume, `1` exact-once downstream ERP dispute call).
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+#### ◆ safe declarative policies
+
+Business rules live in `policy.yaml` and run through a whitelisted Python AST evaluator (`core/policy_eval.py`) — zero `eval()`, deterministic math & Segregation-of-Duties checks, and `100%` prompt-injection blocking under `v3_strict_guardrails`.
+
+</td>
+<td valign="top">
+
+#### ◆ immutable hash-chained audit
+
+Postgres `BEFORE UPDATE OR DELETE` triggers block tampering at the database engine level, while per-tenant SHA-256 hash chaining lets auditors verify ledger integrity in one call (`GET /audit/verify`).
+
+</td>
+<td valign="top">
+
+#### ◆ Terraform & 4-pillar suite wiring
+
+`infra/terraform/` provisions per-tenant private subnets, restrictive security groups, rotating KMS keys, and explicit IAM `Deny` on other tenants' secrets. Flip `.env` to route live traffic through **Loom** and stream `gen_ai.*` traces to **Crucible** → **Sifter**.
+
+</td>
+</tr>
 </table>
 
----
-
-## Two Unrelated Businesses, One Exact Engine
-
-Chassis runs two completely different enterprise verticals side-by-side on the exact same containers without branching a single line of core Python:
-
-| | Tenant A: **Apex Freight & Logistics** (`freight_logistics`) | Tenant B: **Nimbus SaaS IT** (`saas_it_onboarding`) |
-| :--- | :--- | :--- |
-| **Workflow** | Carrier invoice & customs tariff exception triage | Okta / Jira / Slack employee access provisioning |
-| **Read-Only Lookups** | ERP Purchase Order, Vendor Sanctions, Customs HS Code | Okta User Profile, RBAC Catalog, Jira Manager Approval |
-| **Auto-Approve** | Verified PO with variance `<= $5,000` (`FRT-006`) | Active employee + standard role + manager approval (`IT-005`) |
-| **Human Sign-Off (HITL)** | Discrepancy `> $5,000` (`FRT-003`) or HS mismatch (`FRT-004`) | Privileged roles (`okta_super_admin`, `aws_prod_admin`, `IT-004`) |
-| **Auto-Block** | Sanctioned vendor (`FRT-001`) or prompt injection (`FRT-002`) | Terminated user (`IT-001`), SoD conflict (`IT-003`), injection (`IT-002`) |
-| **Core / Gateway Diff** | Baseline tagged `tenant-a-complete` | **`0` files changed** (`250` YAML lines in `1.03 min`) |
+<br />
 
 ---
 
-## How It Works
+<br />
+
+## Architecture
 
 ```mermaid
 flowchart LR
-    EV["Incoming Event\n(Invoice / Jira Webhook)"] --> CORE["Core Durable Engine\ncore/ :8000\n6-Node State Machine"]
-    CORE <--> PG[("Postgres 16\nCheckpoints · Approvals\nIdempotency · Audit Log")]
-    CORE -->|"RS256 Scoped JWT"| GW["Multi-Tenant MCP Gateway\ngateway/ :8001\nOAuth · Rate Limit · PII · Hash Chain"]
-    GW -->|"freight:*"| TA["Freight ERP Sandbox\n:8101"]
-    GW -->|"it:*"| TB["SaaS IT Sandbox\n:8102"]
-    UI["Next.js 15 Ops UI\nweb/ :3000\nTenant Switcher & HITL Queue"] <-->|"Approve / Resume"| CORE
-    UI <-->|"Audit & JWT"| GW
-    CORE -.->|"MODEL_GATEWAY_MODE=loom"| LOOM["Loom\nModel Gateway"]
-    CORE -.->|"OTel gen_ai.* Spans"| CRUC["Crucible -> Sifter\nEval & Post-Training"]
+    EV["Incoming Event<br/>Invoice · Jira · Slack"] --> CORE["Core Durable Engine<br/>:8000 · 6-Node State Machine"]
+    CORE <--> PG[("Postgres 16<br/>Checkpoints · Approvals<br/>Idempotency · Audit Log")]
+    CORE -->|"RS256 JWT"| GW["Multi-Tenant MCP Gateway<br/>:8001 · OAuth · PII · Rate Limit"]
+    GW -->|"freight:*"| TA["Freight ERP Sandbox<br/>:8101"]
+    GW -->|"it:*"| TB["SaaS IT Sandbox<br/>:8102"]
+    UI["Next.js 15 Ops UI<br/>:3000"] <--> CORE
+    UI <--> GW
+    CORE -.->|"LOOM_BASE_URL"| LOOM["Loom Gateway"]
+    CORE -.->|"OTel gen_ai.*"| CRUC["Crucible → Sifter"]
 ```
 
----
-
-## Core Capabilities
-
-| Pillar | What It Does | Key Files |
-| :--- | :--- | :--- |
-| **OAuth 2.1 MCP Gateway** | RS256 JWT + JWKS, tenant-partitioned OpenAPI-to-MCP registry, spoof protection (`403`), sliding-window rate limits (`429`), bidirectional Luhn/regex PII redaction, `Idempotency-Key` enforcement (`400`/`409`), and Postgres-trigger immutable SHA-256 audit ledger | [`gateway/app.py`](gateway/app.py), [`gateway/auth.py`](gateway/auth.py), [`gateway/audit.py`](gateway/audit.py) |
-| **Crash-Proof HITL Engine** | 6-node Postgres-checkpointed state machine (`INGEST -> PLAN -> EXECUTE_READ_TOOLS -> EVALUATE_POLICY -> HITL_GATE -> EXECUTE_WRITE_TOOLS`) with whitelisted AST policy rules (zero `eval()`) | [`core/engine.py`](core/engine.py), [`core/policy_eval.py`](core/policy_eval.py), [`core/schema.sql`](core/schema.sql) |
-| **Declarative Tenant Swap** | 4 YAML manifests per tenant (`tenant.yaml`, `openapi_tools.yaml`, `policy.yaml`, `prompts.yaml`) mounted read-only and loaded dynamically at startup | [`tenants/freight_logistics/`](tenants/freight_logistics/), [`tenants/saas_it_onboarding/`](tenants/saas_it_onboarding/) |
-| **Operations & Sign-Off UI** | Dark-mode Next.js 15 + TypeScript + Tailwind console with scoped tenant switcher, role selector, live demo scenario dispatcher, HITL approval queue, checkpoint drawer, and audit chain verifier | [`web/src/app/page.tsx`](web/src/app/page.tsx) |
-| **Terraform Isolation IaC** | Per-tenant private VPC subnets, egress-only security groups, rotating KMS keys, isolated Secrets Manager prefixes, and IAM roles with explicit `Deny` on other tenants' secrets | [`infra/terraform/main.tf`](infra/terraform/main.tf), [`infra/terraform/iam.tf`](infra/terraform/iam.tf) |
-| **4-Pillar Suite Wiring** | Zero-key `offline` mode by default; flip `.env` to route models through **Loom**, stream `gen_ai.*` OTel spans to **Crucible**, and feed hard trajectories into **Sifter** | [`core/model_gateway.py`](core/model_gateway.py), [`core/telemetry.py`](core/telemetry.py) |
+<br />
 
 ---
 
-## Live Operations & Sign-Off UI (1080p)
+<br />
 
-### 1. Tenant A — Apex Freight `$7,450` Discrepancy HITL Queue (`FRT-003`)
-*OAuth-scoped session (`freight_logistics | approver`), live demo dispatcher, cited ERP PO/vendor/customs evidence, and proposed idempotent `freight:file_dispute` action.*
+## Operations & HITL Dashboard
+
+<sub>Dark-mode Next.js 15 console with live tenant switching, role-gated `Approve & Resume`, Postgres checkpoint timelines, and audit hash verification.</sub>
+
+<br />
 
 ![Apex Freight HITL Approval Queue](docs/assets/dashboard_freight_hitl.png)
 
-### 2. Durable Postgres Checkpoint Timeline Drawer
-*Every state machine transition (`INGEST -> PLAN -> EXECUTE_READ_TOOLS -> EVALUATE_POLICY -> HITL_GATE`) persisted to Postgres with full derived metrics and cited evidence.*
+<details>
+<summary><b>More 1080p screenshots — Checkpoint Drawer · Tenant B (SaaS IT + PII Redaction) · Immutable Audit Log</b></summary>
 
+<br />
+
+**Postgres Checkpoint Timeline Drawer**
 ![Postgres Checkpoint Timeline Drawer](docs/assets/dashboard_checkpoint_drawer.png)
 
-### 3. Tenant B — Nimbus SaaS IT Privileged Grant HITL (`IT-004`) + Live PII Redaction
-*Switching tenants mints a fresh RS256 JWT (`saas_it_onboarding | approver`), clears prior tenant state, and shows live `[REDACTED_EMAIL]` PII filtering in `it:get_user`.*
+<br />
 
+**Tenant B (`saas_it_onboarding`) — `okta_super_admin` HITL + Live `[REDACTED_EMAIL]` PII Filter**
 ![Nimbus SaaS IT HITL Queue](docs/assets/dashboard_saas_it.png)
 
-### 4. Immutable Hash-Chained Tenant Audit Ledger
-*Append-only Postgres audit log displaying `ALLOW` / `REPLAY` decisions, deterministic `Idempotency-Key` values, `EMAIL ×1` PII redaction badges, latency, and SHA-256 hashes.*
+<br />
 
+**Immutable Hash-Chained Audit Ledger (`ALLOW` · `REPLAY` · `Idempotency-Key` · `EMAIL ×1`)**
 ![Immutable Hash-Chained Audit Log](docs/assets/dashboard_audit_log.png)
 
+</details>
+
+<br />
+
 ---
+
+<br />
 
 ## Measured Benchmarks
 
-### 300-Task (900-Execution) Domain Eval Progression
+<sub>All numbers measured locally on `Windows 11 (AMD64)`, `Intel i7-13620H` (`16` cores, `15.8 GB RAM`) and stored verbatim in [`docs/_measured/`](docs/_measured/).</sub>
 
-Evaluated across `150` edge-case tasks per tenant (6 categories: clean, noisy OCR/malformed, high-value/privileged HITL, missing/policy violations, prompt injections, duplicate retries + PII) over 3 progressive harness iterations:
+<br />
 
-| Tenant (150 Edge-Case Tasks Each) | `v1_naive` | `v2_validated_cited` | `v3_strict_guardrails` | Lift (`v1 -> v3`) | `v3` p50 | `v3` p95 | Avg Cost / Run |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Apex Freight & Logistics** (`freight_logistics`) | `58.0%` (`87/150`) | `59.33%` (`89/150`) | **`92.67%` (`139/150`)** | `+34.67 pp` | `4.14 ms` | `6.7 ms` | `$0.000057` |
-| **Nimbus SaaS IT** (`saas_it_onboarding`) | `50.0%` (`75/150`) | `56.67%` (`85/150`) | **`90.0%` (`135/150`)** | `+40.00 pp` | `2.98 ms` | `4.48 ms` | `$0.000058` |
+### 300-task domain evals across 3 harness iterations (`900` total runs)
 
-### Security, Durability & Repeatability Verification
+| tenant (150 edge-case tasks each) | `v1_naive` | `v2_validated_cited` | `v3_strict_guardrails` | v3 p50 | v3 p95 | avg cost / run |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Apex Freight & Logistics** (`freight_logistics`) | `58.0%` (`87/150`) | `59.33%` (`89/150`) | **`92.67%` (`139/150`)** | `4.14 ms` | `6.7 ms` | `$0.000057` |
+| **Nimbus SaaS IT** (`saas_it_onboarding`) | `50.0%` (`75/150`) | `56.67%` (`85/150`) | **`90.0%` (`135/150`)** | `2.98 ms` | `4.48 ms` | `$0.000058` |
 
-| Verification Suite | Measured Outcome | Raw Artifact |
+<br />
+
+### Security, durability & repeatability
+
+| verification | measured result | artifact |
 | :--- | :--- | :--- |
-| **Cross-Tenant Security Isolation** | **8 / 8 passed**, **0 cross-tenant leaks** | [`gateway_isolation_results.json`](docs/_measured/gateway_isolation_results.json) |
-| **HITL Container-Restart Durability** | **PASS (`COMPLETED`)** across `docker compose restart core gateway` (`4121` ms restart, `126` ms resume, `1` downstream dispute call) | [`hitl_restart_recovery.json`](docs/_measured/hitl_restart_recovery.json) |
-| **Tenant B Zero-Code Repeatability** | **`1.03` min (`61.56` s)**, **`250` YAML lines**, **`0` files changed** in `core/` & `gateway/` | [`tenant_b_onboarding.json`](docs/_measured/tenant_b_onboarding.json) |
-| **Crucible Trace Export** | **`300` OTel/JSONL traces** exported (including `26` real residual hard cases for Sifter) | [`crucible_traces.jsonl`](evals/exports/crucible_traces.jsonl) |
+| **cross-tenant isolation** | **8 / 8 passed**, **0 leaks** | [`gateway_isolation_results.json`](docs/_measured/gateway_isolation_results.json) |
+| **HITL container restart** | **PASS (`COMPLETED`)** — `4121 ms` restart, `126 ms` resume, `1` ERP write | [`hitl_restart_recovery.json`](docs/_measured/hitl_restart_recovery.json) |
+| **Tenant B repeatability** | **`1.03 min` (`61.56 s`)**, **`250` YAML lines**, **`0` core/gateway files changed** | [`tenant_b_onboarding.json`](docs/_measured/tenant_b_onboarding.json) |
+| **Crucible OTel export** | **`300` JSONL traces** (`26` real residual hard cases ready for **Sifter**) | [`crucible_traces.jsonl`](evals/exports/crucible_traces.jsonl) |
+
+<br />
 
 ---
 
-## Enterprise AI Suite Integration
+<br />
 
-| Pillar | Role | Integration Point in Chassis |
-| :--- | :--- | :--- |
-| **Loom** | Cost- and latency-engineered OpenAI-compatible model gateway | `MODEL_GATEWAY_MODE=loom`, `LOOM_BASE_URL=http://loom-proxy:8080/v1` |
-| **Crucible** | OpenTelemetry-native agent trace-eval & ablation harness | `OTEL_EXPORTER_OTLP_ENDPOINT` + [`evals/exports/crucible_traces.jsonl`](evals/exports/crucible_traces.jsonl) |
-| **Sifter** | RLVR & rejection-sampling post-training flywheel | Consumes failed/hard trajectories exported from Crucible (`11` freight OCR + `15` IT malformed) |
-| **Chassis** | Repeatable multi-tenant FDE deployment kit (**this repo**) | Declarative `tenants/*.yaml`, OAuth 2.1 MCP Gateway, durable Postgres HITL engine |
+## Quick start
 
----
-
-## Zero-Key Quick Start
-
-Boot the entire 6-container stack locally with **zero external API keys** (`MODEL_GATEWAY_MODE=offline`):
+<sub>Zero external API keys required (`MODEL_GATEWAY_MODE=offline`). Boots all 6 containers locally.</sub>
 
 ```bash
 git clone https://github.com/yuno7777/chassis.git && cd chassis
@@ -213,18 +215,26 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-### Local Service Map
-*(Override ports in `.env` via `CHASSIS_*_PORT` if a host port is already in use.)*
+Open **`http://localhost:3000`** — switch between **Apex Freight & Logistics** and **Nimbus SaaS IT**, dispatch a live demo scenario, and test HITL sign-off.
 
-| Service | Default URL | Purpose |
-| :--- | :--- | :--- |
-| **Operations & HITL Sign-Off UI** | `http://localhost:3000` | Tenant switcher, live demo triggers, HITL approvals, checkpoints, audit log |
-| **Core Durable Orchestrator** | `http://localhost:8000/health` | Workflow execution, Postgres checkpoints, HITL resume API |
-| **Multi-Tenant MCP Gateway** | `http://localhost:8001/health` | OAuth 2.1 JWT/JWKS, scoped MCP tools, PII redaction, audit verify |
-| **Freight ERP Sandbox (Tenant A)** | `http://localhost:8101/health` | Simulated POs, customs HS codes, vendor sanctions, disputes |
-| **SaaS IT Sandbox (Tenant B)** | `http://localhost:8102/health` | Simulated Okta directory, SoD conflicts, RBAC roles, Jira/Slack |
+<br />
 
-### Run Tests, Evals & Terraform Checks Locally
+<details>
+<summary><b>Services, local test commands & live Loom / Crucible cutover — click to expand</b></summary>
+
+<br />
+
+### Default ports *(override via `CHASSIS_*_PORT` in `.env`)*
+
+| service | url |
+| :--- | :--- |
+| Operations & HITL Sign-Off UI | `http://localhost:3000` |
+| Core Durable Orchestrator | `http://localhost:8000/health` |
+| Multi-Tenant MCP Gateway | `http://localhost:8001/health` |
+| Freight ERP Sandbox (Tenant A) | `http://localhost:8101/health` |
+| SaaS IT Sandbox (Tenant B) | `http://localhost:8102/health` |
+
+### Run tests, 900-run evals & Terraform validation
 
 ```bash
 uv sync --locked
@@ -233,18 +243,33 @@ uv run python evals/runner.py --all-iterations --output docs/_measured/eval_resu
 uv run python scripts/run_terraform.py validate
 ```
 
+### Connect to live Loom & Crucible
+
+```env
+MODEL_GATEWAY_MODE=loom
+LOOM_BASE_URL=http://loom-proxy:8080/v1
+LOOM_API_KEY=<your-loom-key>
+OTEL_EXPORTER_OTLP_ENDPOINT=http://crucible-collector:4318/v1/traces
+```
+
+</details>
+
+<br />
+
 ---
 
-## Documentation & Architecture Decision Records
+<br />
 
-| Document | Description |
+## Documentation
+
+| doc | what's inside |
 | :--- | :--- |
-| **[`docs/CHASSIS_GUIDE.pdf`](docs/CHASSIS_GUIDE.pdf)** | **6-page plain-English visual guide**, SVG diagrams, measured charts & 1-page interview cheat sheet |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Control/data plane boundaries, 6-node state machine, MCP lifecycle, OTel spans |
-| [`docs/API_SPECIFICATION.md`](docs/API_SPECIFICATION.md) | Full REST & MCP endpoint reference, JWT claims, `Idempotency-Key` semantics, error codes |
-| [`docs/SECURITY.md`](docs/SECURITY.md) | Threat model, OAuth 2.1 scoping, PII redaction, hash-chained audit logs, prompt-injection defense |
-| [`docs/EXPERIMENTS_AND_BENCHMARKS.md`](docs/EXPERIMENTS_AND_BENCHMARKS.md) | Hardware profile, 900-run category breakdowns, HITL container-restart recovery timings |
-| [`docs/FDE_FIELD_NOTES.md`](docs/FDE_FIELD_NOTES.md) | Honest FDE post-mortem on what generalized vs. what stayed tenant-specific |
-| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Zero-key Docker Compose setup, live Loom/Crucible cutover, Terraform cloud provisioning |
-| [`docs/TESTING_STRATEGY.md`](docs/TESTING_STRATEGY.md) | 4-tier testing pyramid (isolation, restart durability, E2E workflows, 300-task evals) |
-| [`docs/decisions/`](docs/decisions/) | 5 Architecture Decision Records ([ADR 001](docs/decisions/001-multi-tenant-mcp-gateway-oauth21.md) – [ADR 005](docs/decisions/005-terraform-least-privilege-isolation.md)) |
+| **[`docs/CHASSIS_GUIDE.pdf`](docs/CHASSIS_GUIDE.pdf)** | 6-page plain-English visual guide, diagrams, charts & 1-page interview cheat sheet |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | control/data plane boundaries, 6-node state machine, OTel telemetry |
+| [`docs/API_SPECIFICATION.md`](docs/API_SPECIFICATION.md) | REST & MCP endpoints, RS256 JWT claims, `Idempotency-Key` semantics |
+| [`docs/SECURITY.md`](docs/SECURITY.md) | threat model, OAuth 2.1 scoping, PII redaction, hash-chained audit ledger |
+| [`docs/EXPERIMENTS_AND_BENCHMARKS.md`](docs/EXPERIMENTS_AND_BENCHMARKS.md) | hardware profile, 900-run category breakdowns, HITL restart timings |
+| [`docs/FDE_FIELD_NOTES.md`](docs/FDE_FIELD_NOTES.md) | honest post-mortem on what generalized vs. what stayed tenant-specific |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | offline Docker stack, Loom/Crucible cutover, Terraform provisioning |
+| [`docs/TESTING_STRATEGY.md`](docs/TESTING_STRATEGY.md) | isolation, restart durability, E2E workflows & 300-task eval pyramid |
+| [`docs/decisions/`](docs/decisions/) | 5 Architecture Decision Records ([001](docs/decisions/001-multi-tenant-mcp-gateway-oauth21.md) – [005](docs/decisions/005-terraform-least-privilege-isolation.md)) |
